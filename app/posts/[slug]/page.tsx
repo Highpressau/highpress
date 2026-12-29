@@ -1,7 +1,7 @@
-export const dynamic = "force-dynamic";
+export const revalidate = 300;
 
 import type { Metadata } from "next";
-import { client } from "@/sanity/lib/client";
+import { websiteFetch } from "@/sanity/lib/website-content";
 import { PortableText } from "@portabletext/react";
 import { urlFor } from "@/sanity/lib/image";
 import SocialEmbed from "@/components/SocialEmbed";
@@ -34,7 +34,7 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { slug } = await params;
 
-  const post = await client.fetch(POST_QUERY, { slug });
+  const post = await websiteFetch("post", POST_QUERY, { slug });
 
   if (!post) {
     return {
@@ -127,7 +127,8 @@ const components = {
       return (
         <figure className="my-14">
           <img
-            src={urlFor(value).width(1200).url()}
+            src={urlFor(value).width(1200).auto("format").quality(75).url()}
+            loading="lazy"
             alt={alt}
             className="w-full border border-black object-cover"
           />
@@ -194,7 +195,8 @@ function RelatedCard({ post }: { post: any }) {
       <div className="overflow-hidden border border-black bg-white">
         {post.mainImage ? (
           <img
-            src={urlFor(post.mainImage).width(900).height(650).url()}
+            src={urlFor(post.mainImage).width(900).height(650).auto("format").quality(75).url()}
+            loading="lazy"
             alt={post.title}
             className="aspect-[4/3] w-full object-cover transition duration-500 group-hover:scale-105"
           />
@@ -232,8 +234,8 @@ export default async function PostPage({
   const { slug } = await params;
 
   const [post, relatedPosts] = await Promise.all([
-    client.fetch(POST_QUERY, { slug }),
-    client.fetch(RELATED_QUERY, { slug }),
+    websiteFetch("post", POST_QUERY, { slug }),
+    websiteFetch("related", RELATED_QUERY, { slug }),
   ]);
 
   if (!post) {
@@ -283,7 +285,7 @@ export default async function PostPage({
           <section className="px-6 py-10 md:px-16">
             <figure className="mx-auto max-w-5xl">
               <img
-                src={urlFor(post.mainImage).width(1600).url()}
+                src={urlFor(post.mainImage).width(1600).auto("format").quality(80).url()}
                 alt={imageAlt}
                 className="w-full border border-black object-cover shadow-[8px_8px_0_#000]"
               />

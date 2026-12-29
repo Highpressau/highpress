@@ -1,5 +1,7 @@
+export const revalidate = 300;
+
 import type { MetadataRoute } from "next";
-import { client } from "@/sanity/lib/client";
+import { websiteFetch } from "@/sanity/lib/website-content";
 
 type PostForSitemap = {
   slug?: {
@@ -63,7 +65,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     },
   ];
 
-  const posts = await client.fetch<PostForSitemap[]>(POSTS_QUERY);
+  const posts = await websiteFetch<PostForSitemap[]>("sitemap", POSTS_QUERY);
 
   const postRoutes: MetadataRoute.Sitemap = posts
     .filter((post) => post.slug?.current)

@@ -1,5 +1,5 @@
-export const dynamic = "force-dynamic";
-import { client } from "@/sanity/lib/client";
+export const revalidate = 300;
+import { websiteFetch } from "@/sanity/lib/website-content";
 import { urlFor } from "@/sanity/lib/image";
 
 const NEWS_QUERY = `*[_type == "post" && "News" in categories[]->title] | order(coalesce(publishedAt, _createdAt) desc){
@@ -48,7 +48,8 @@ function NewsCard({ post }: { post: any }) {
       <div className="overflow-hidden border border-black bg-white">
         {post.mainImage ? (
           <img
-            src={urlFor(post.mainImage).width(900).height(650).url()}
+            src={urlFor(post.mainImage).width(900).height(650).auto("format").quality(75).url()}
+            loading="lazy"
             alt={post.title}
             className="aspect-[4/3] w-full object-cover transition duration-500 group-hover:scale-105"
           />
@@ -79,7 +80,7 @@ function NewsCard({ post }: { post: any }) {
 }
 
 export default async function NewsPage() {
-  const posts = await client.fetch(NEWS_QUERY);
+  const posts = await websiteFetch("news", NEWS_QUERY);
 
   return (
     <main className="min-h-screen bg-[#f2f2ee] text-black">

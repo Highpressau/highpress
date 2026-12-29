@@ -1,8 +1,8 @@
-export const dynamic = "force-dynamic";
+export const revalidate = 300;
 
 import Image from "next/image";
 import Link from "next/link";
-import { client } from "@/sanity/lib/client";
+import { websiteFetch } from "@/sanity/lib/website-content";
 import { urlFor } from "@/sanity/lib/image";
 
 type Post = {
@@ -131,10 +131,11 @@ function ArticleImage({
 
   return (
     <Image
-      src={urlFor(post.mainImage).width(1400).height(900).url()}
+      src={urlFor(post.mainImage).width(1400).height(900).auto("format").quality(75).url()}
       alt={post.title}
       width={1400}
       height={900}
+      sizes="(max-width: 767px) 100vw, (max-width: 1279px) 50vw, 700px"
       priority={priority}
       className={`object-cover transition duration-500 group-hover:scale-105 ${className}`}
     />
@@ -266,8 +267,8 @@ function FeatureHero({ post }: { post: Post }) {
 
 export default async function HomePage() {
   const [posts, settings]: [Post[], SiteSettings | null] = await Promise.all([
-    client.fetch(postsQuery),
-    client.fetch(settingsQuery),
+    websiteFetch("homePosts", postsQuery),
+    websiteFetch("siteSettings", settingsQuery),
   ]);
 
   const hero = settings?.heroPost || posts[0];

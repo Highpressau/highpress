@@ -1,5 +1,5 @@
-export const dynamic = "force-dynamic";
-import { client } from "@/sanity/lib/client";
+export const revalidate = 300;
+import { websiteFetch } from "@/sanity/lib/website-content";
 import { urlFor } from "@/sanity/lib/image";
 
 const FEATURES_QUERY = `*[_type == "post" && "Features" in categories[]->title] | order(coalesce(publishedAt, _createdAt) desc){
@@ -49,7 +49,8 @@ function FeatureCard({ post }: { post: any }) {
       <div className="overflow-hidden bg-white">
         {post.mainImage ? (
           <img
-            src={urlFor(post.mainImage).width(900).height(650).url()}
+            src={urlFor(post.mainImage).width(900).height(650).auto("format").quality(75).url()}
+            loading="lazy"
             alt={post.title}
             className="aspect-[4/3] w-full object-cover transition duration-500 group-hover:scale-105"
           />
@@ -86,7 +87,7 @@ function FeatureCard({ post }: { post: any }) {
 }
 
 export default async function FeaturesPage() {
-  const posts = await client.fetch(FEATURES_QUERY);
+  const posts = await websiteFetch("features", FEATURES_QUERY);
 
   return (
     <main className="min-h-screen bg-black text-white">

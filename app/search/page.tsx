@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { client } from "@/sanity/lib/client";
+import { websiteFetch } from "@/sanity/lib/website-content";
 
 const query = `
 *[_type == "post"] | order(coalesce(publishedAt, _createdAt) desc){
@@ -32,7 +32,7 @@ export default async function SearchPage({ searchParams }: any) {
 
   const search = resolvedSearchParams?.q?.toLowerCase()?.trim() || "";
 
-  const posts = await client.fetch(query);
+  const posts = search ? await websiteFetch("search", query) : [];
 
   const filteredPosts = posts.filter((post: any) => {
     const title = post.title?.toLowerCase() || "";
